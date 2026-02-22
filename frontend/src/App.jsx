@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+// Use relative path for API calls - will work when served from same origin
+const API_URL = ''
 
 function App() {
   const [tasks, setTasks] = useState([])

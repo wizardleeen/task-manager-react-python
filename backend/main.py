@@ -1,8 +1,11 @@
 from fastapi import FastAPI, HTTPException, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from typing import List, Optional
 import uuid
+import os
 from datetime import datetime
 
 app = FastAPI(title="Task Manager API")
@@ -15,6 +18,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Determine the base path
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+FRONTEND_DIR = os.path.join(BASE_DIR, "..", "frontend", "dist")
+
+# Mount static files if exists
+if os.path.exists(FRONTEND_DIR):
+    app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
 
 # In-memory storage (replace with database in production)
 tasks_db = {}
@@ -45,6 +56,9 @@ def get_timestamp():
 # Routes
 @app.get("/")
 async def root():
+    index_path = os.path.join(FRONTEND_DIR, "index.html")
+    if os.path.exists(index_path):
+        return FileResponse(index_path)
     return {"message": "Task Manager API is running", "version": "1.0.0"}
 
 @app.get("/tasks", response_model=List[Task])
